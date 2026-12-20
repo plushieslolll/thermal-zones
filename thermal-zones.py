@@ -1,6 +1,14 @@
 #!/usr/bin/env python3
 """Convert Linux thermal zone readings from millidegrees to Celsius and Fahrenheit"""
 import sys
+
+if sys.argv[1:] in (["-h"], ["--help"]):
+    print("Usage: python3 thermal-zones.py < temperatures.txt")
+    print(__doc__)
+    print('Pipe cat /sys/class/thermal/thermal_zone*/temp or add a sensor label before each reading.')
+    print('Example: python3 thermal-zones.py < example.txt')
+    sys.exit(0)
+
 for row in sys.stdin:
     if not row.strip():
         continue
