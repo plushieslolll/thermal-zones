@@ -27,6 +27,17 @@ class Cases(unittest.TestCase):
                 self.assertIn("Example:", result.stdout)
                 self.assertEqual(result.stderr, "")
 
+    def test_input_boundaries(self):
+        result = subprocess.run(
+            [sys.executable, SCRIPT, *[]], input='\nCPU offline',
+            capture_output=True, text=True, timeout=5,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertTrue(result.stderr.strip())
+        self.assertEqual(result.stdout.strip(), '')
+        self.check([], 'Core 0 42000', 'Core 0 42.0 C / 107.6 F')
+
     def test_examples(self):
         self.check([], '0', 'sensor 0.0 C / 32.0 F')
         self.check([], 'CPU -10000', 'CPU -10.0 C / 14.0 F')
