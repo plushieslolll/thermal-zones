@@ -1,3 +1,4 @@
+import json
 import pathlib
 import subprocess
 import sys
@@ -37,6 +38,17 @@ class Cases(unittest.TestCase):
         self.assertTrue(result.stderr.strip())
         self.assertEqual(result.stdout.strip(), '')
         self.check([], 'Core 0 42000', 'Core 0 42.0 C / 107.6 F')
+
+    def test_json_lines(self):
+        args = ['--jsonl']
+        result = subprocess.run(
+            [sys.executable, SCRIPT, *args], input='Core 0 -1000\nGPU 42500',
+            capture_output=True, text=True, timeout=5,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rows = [json.loads(line) for line in result.stdout.splitlines()]
+        expected = [{'sensor': 'Core 0', 'celsius': -1}, {'sensor': 'GPU', 'celsius': 42.5}]
+        self.assertEqual(rows, expected)
 
     def test_examples(self):
         self.check([], '0', 'sensor 0.0 C / 32.0 F')
